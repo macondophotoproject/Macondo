@@ -40,6 +40,7 @@
     const lb=document.createElement('div');lb.className='lb';lb.hidden=true;lb.setAttribute('role','dialog');lb.setAttribute('aria-label','Photo viewer');
     const ic=d=>`<svg viewBox="0 0 24 24" stroke-width="1"><path d="${d}"/></svg>`;
     lb.innerHTML=`<img alt=""><button class="x" aria-label="Close">${ic('M5 5l14 14M19 5L5 19')}</button><button class="l" aria-label="Previous photo">${ic('M15 4l-8 8 8 8')}</button><button class="r" aria-label="Next photo">${ic('M9 4l8 8-8 8')}</button>`;
+    const lg=document.querySelector('.gallery .mark');if(lg){const m=document.createElement('img');m.className='mark';m.alt='';m.src=lg.getAttribute('src');lb.appendChild(m)}
     document.body.appendChild(lb);
     const im=lb.querySelector('img');let k=0;
     const show=n=>{k=(n+shots.length)%shots.length;im.src=shots[k].dataset.full;im.alt=shots[k].querySelector('img')?.alt||''};
