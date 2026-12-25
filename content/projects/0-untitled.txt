@@ -1,0 +1,6 @@
+title: Untitled
+folder: untitled
+draft: yes
+---
+Photographs to come.
+---

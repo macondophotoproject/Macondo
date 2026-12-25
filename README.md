@@ -1,0 +1,27 @@
+# Macondo Photo Project
+
+Il sito è pubblicato con GitHub Pages dal branch `main`.
+
+Non si modificano i file `.html` a mano: li scrive `build.py` a partire dalle foto e dai testi.
+
+## Dove vanno le cose
+
+| Cosa | Dove |
+|---|---|
+| Foto di un progetto | `photos/projects/<cartella>/`, in ordine di nome: `01-...jpg`, `02-...jpg` |
+| Titolo, anno e testo di un progetto | `content/projects/<numero>-<nome>.txt` (il numero decide l'ordine) |
+| Foto d'archivio | `photos/archive/<anno>/<mese>/`, per esempio `photos/archive/2012/05/` |
+| Foto di copertina di un anno | `content/archive.txt` |
+| Poesie e testi | `content/words/<numero>-<nome>.txt`, l'eventuale foto in `photos/words/` |
+| About e Contact | `content/about.html`, `content/contact.html` |
+
+Un progetto con `draft: yes` ha la sua pagina ma non compare nel sito. Attenzione: il repository è pubblico, quindi le foto caricate qui si possono comunque trovare.
+
+## Aggiornare
+
+    pip3 install pillow      # solo la prima volta
+    python3 build.py
+
+Il programma riduce le foto a 2000 px sul posto (usare copie esportate, mai gli originali), toglie i dati GPS, crea le miniature e riscrive le pagine. Poi Commit e Push.
+
+Le foto con nome `sample-...` e i testi "di prova" sono segnaposto.

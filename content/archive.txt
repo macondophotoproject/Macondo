@@ -1,0 +1,5 @@
+# Optional. Cover of a year:      2012 | cover | 05/chair.jpg
+# Optional. Photo description:    2012/05/chair.jpg | A wooden chair by a door
+2016 | cover | 07/sample-1.jpg
+2012 | cover | 05/sample-1.jpg
+2008 | cover | 04/sample-3.jpg

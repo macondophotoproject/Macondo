@@ -1,0 +1,6 @@
+title: Secondo titolo di prova
+lang: it
+---
+Un testo può stare anche da solo,
+senza fotografia,
+al centro della pagina.
