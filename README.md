@@ -15,6 +15,12 @@ Non si modificano i file `.html` a mano: li scrive `build.py` a partire dalle fo
 | Poesie e testi | `content/words/<numero>-<nome>.txt`, l'eventuale foto in `photos/words/` |
 | About e Contact | `content/about.html`, `content/contact.html` |
 
+Le foto si descrivono nella terza parte del file di un progetto (dopo il secondo `---`), una per riga:
+
+    01-chair.jpg | Descrizione per chi non vede la foto | Didascalia che compare sotto la foto
+
+La didascalia è facoltativa. Le foto non vengono mai tagliate.
+
 Un progetto con `draft: yes` ha la sua pagina ma non compare nel sito. Attenzione: il repository è pubblico, quindi le foto caricate qui si possono comunque trovare.
 
 ## Aggiornare

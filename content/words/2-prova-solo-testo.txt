@@ -3,4 +3,4 @@ lang: it
 ---
 Un testo può stare anche da solo,
 senza fotografia,
-al centro della pagina.
+con tutto il bianco intorno.

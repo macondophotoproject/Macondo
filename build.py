@@ -19,9 +19,6 @@ PHOTOS, THUMBS, CONTENT = ROOT / "photos", ROOT / "thumbs", ROOT / "content"
 SITE = "Macondo Photo Project"
 MONTHS = "January February March April May June July August September October November December".split()
 FULL, THUMB = 2000, 900
-HERO = [("projects/porto/02-kappa.jpg", "50% 40%"), ("projects/porto/09-postboxes.jpg", "50% 45%"),
-        ("projects/porto/01-tiled-wall.jpg", "50% 82%"), ("projects/porto/03-photo-booth.jpg", "50% 52%"),
-        ("projects/porto/05-cavalinho.jpg", "50% 60%")]
 esc = html.escape
 
 
@@ -52,7 +49,9 @@ def prepare(path):
 
 class Photo:
     def __init__(self, rel, alt):
-        self.rel, self.alt, self.url = rel, alt, quote(rel)
+        # "description | caption": the description is for people who cannot see the photo, the caption is shown under it
+        alt, _, caption = alt.partition("|")
+        self.rel, self.alt, self.caption, self.url = rel, alt.strip(), caption.strip(), quote(rel)
         src, th = PHOTOS / rel, THUMBS / rel
         if not src.exists():
             raise SystemExit(f"Photo not found: photos/{rel}")
@@ -70,9 +69,15 @@ class Photo:
         return (f'<img src="thumbs/{self.url}" srcset="thumbs/{self.url} {tw}w, photos/{self.url} {self.w}w" sizes="{sizes}" '
                 f'width="{self.w}" height="{self.h}" alt="{esc(self.alt)}"{"" if eager else " loading=lazy"}>')
 
-    def button(self, cls, sizes, eager=False):
-        return (f'<button type="button" class="{cls}" style="--r:{self.w / self.h:.4f}" data-full="photos/{self.url}">'
-                f'{self.img(sizes, eager)}</button>')
+    def tile_img(self, sizes, eager=False):
+        """Whole photo, never cropped: portraits get narrower so that all photos weigh the same."""
+        return f'<span class="pic" style="--r:{self.w / self.h:.4f}">{self.img(sizes, eager)}</span>'
+
+    def shot(self, n, label=""):
+        """Thumbnail that opens photo n of the series"""
+        cap = self.caption or label
+        return (f'<a class="shot" href="#{n}" style="--r:{self.w / self.h:.4f}" data-full="photos/{self.url}" data-w="{self.w}" data-h="{self.h}"'
+                f'{f' data-caption="{esc(cap)}"' if cap else ""}>{self.img("(max-width:760px) 60vw, 420px", n <= 4)}</a>')
 
 
 USED = set()
@@ -126,7 +131,7 @@ def load_archive():
         if bits[1] == "cover" and len(bits) == 3:
             covers[bits[0]] = bits[2]
         else:
-            alts[bits[0]] = bits[1]
+            alts[bits[0]] = "|".join(bits[1:])
     years = []
     base = PHOTOS / "archive"
     for y in sorted((d for d in base.iterdir() if d.is_dir() and d.name.isdigit()), reverse=True) if base.exists() else []:
@@ -158,10 +163,8 @@ def load_words():
 # ---------- pages ----------
 
 NAV = [("Projects", "projects.html"), ("Archive", "archive.html"), ("Words", "words.html"), ("About", "about.html"), ("Contact", "contact.html")]
-ARROW_L = '<svg viewBox="0 0 22 14" stroke-width="1"><path d="M21 7H1M7 1L1 7l6 6"/></svg>'
-ARROW_R = '<svg viewBox="0 0 22 14" stroke-width="1"><path d="M1 7h20M15 1l6 6-6 6"/></svg>'
-CIRC_L = '<svg viewBox="0 0 8 8" stroke-width="1"><path d="M5 1L2 4l3 3"/></svg>'
-CIRC_R = '<svg viewBox="0 0 8 8" stroke-width="1"><path d="M3 1l3 3-3 3"/></svg>'
+GRID = '<svg viewBox="0 0 22 16" aria-hidden="true"><path d="M.5.5h9v6h-9zM12.5.5h9v6h-9zM.5 9.5h9v6h-9zM12.5 9.5h9v6h-9z"/></svg>'
+BUILT = set()
 
 
 def write(name, title, body, desc, section=None, index=True):
@@ -174,96 +177,106 @@ def write(name, title, body, desc, section=None, index=True):
         f'<title>{esc(full)}</title><meta name="description" content="{esc(desc)}">'
         f'{"" if index else "<meta name=robots content=noindex>"}'
         f'<link rel="stylesheet" href="{asset("style.css")}"></head>\n'
-        f'<body><header class="site-head"><div class="in">'
-        f'<a class="logo" href="index.html"><img src="logo-white.png" width="136" height="56" alt="{SITE}"></a>'
-        f'<button class="burger" type="button" aria-label="Menu" aria-expanded="false"><svg viewBox="0 0 24 24" stroke-width="1"><path d="M3 7h18M3 12h18M3 17h18"/></svg></button>'
-        f'<ul class="nav">{nav}</ul></div></header>\n<main>{body}</main>\n'
-        f'<footer class="site-foot">© {SITE}. All rights reserved.</footer><script src="{asset("site.js")}"></script></body></html>\n', encoding="utf-8")
+        f'<body><header class="site-head"><a class="logo" href="index.html"><img src="logo.png" width="118" height="48" alt="{SITE}"></a>'
+        f'<nav aria-label="Main"><ul>{nav}</ul></nav></header>\n<main>{body}</main>\n'
+        f'<footer class="site-foot">© {SITE}</footer><script src="{asset("site.js")}"></script></body></html>\n', encoding="utf-8")
     BUILT.add(name)
 
 
-BUILT = set()
+def vh(t):
+    return f'<h1 class="vh">{esc(t)}</h1>'
 
 
-def ruled(t):
-    return f'<h1 class="ruled">{esc(t)}</h1>'
+def count(n):
+    return f"{n} photograph{'' if n == 1 else 's'}"
 
 
-def pager(items, i, label):
-    prev = f'<a href="{items[i-1]["url"]}">← {esc(label(items[i-1]))}</a>' if i > 0 else "<span></span>"
-    nxt = f'<a href="{items[i+1]["url"]}">{esc(label(items[i+1]))} →</a>' if i + 1 < len(items) else "<span></span>"
-    return f'<nav class="pager" aria-label="More">{prev}{nxt}</nav>' if len(items) > 1 else ""
+def more(items, i, label):
+    """Link to the next item, back to the first after the last one"""
+    if len(items) < 2:
+        return ""
+    n = items[(i + 1) % len(items)]
+    return f'<p class="more"><a href="{n["url"]}">Next: {esc(label(n))}</a></p>'
 
 
-def card(p):
-    return (f'<a class="card" href="{p["url"]}"><div class="ph">{p["cover"].img("(max-width:760px) 60vw, 320px")}'
-            f'<div class="ov"><span>See Gallery</span></div></div><strong>{esc(p["title"])}</strong>'
-            f'{"<small>" + esc(p["year"]) + "</small>" if p["year"] else ""}</a>')
+SIZES = "(max-width:760px) 92vw, 400px"
 
 
-def year_box(y):
+def project_tile(p, eager=False):
+    sub = ", ".join(x for x in (p["year"], count(len(p["photos"]))) if x)
+    return f'<a class="tile" href="{p["url"]}">{p["cover"].tile_img(SIZES, eager)}<strong>{esc(p["title"])}</strong><small>{sub}</small></a>'
+
+
+def year_tile(y):
     months = " ".join(f'<a href="{y["url"]}#{m.lower()}">{m}</a>' for m, _ in y["months"])
-    return (f'<div class="year"><a class="box" href="{y["url"]}" aria-label="{y["year"]}">{y["cover"].img("(max-width:760px) 90vw, 330px")}</a>'
-            f'<h2><a href="{y["url"]}">{y["year"]}</a></h2><p>{months}</p></div>')
+    return (f'<div class="tile"><a href="{y["url"]}">{y["cover"].tile_img(SIZES)}<strong>{y["year"]}</strong></a>'
+            f'<small class="month-links">{months}</small></div>')
+
+
+def word_tile(w):
+    first = w["text"].split("\n\n")[0]
+    return f'<a class="tile verse" href="{w["url"]}" lang="{w["lang"]}"><strong>{esc(w["title"])}</strong><span>{esc(first)}</span></a>'
+
+
+def tiles(items):
+    return f'<div class="tiles">{"".join(items)}</div>'
+
+
+def series(title, start, groups, intro=""):
+    """Photos one at a time, or all together. start: 'single' or 'grid'. groups: [(month or None, [Photo])]"""
+    n, total, grid = 0, sum(len(ps) for _, ps in groups), ""
+    for name, ps in groups:
+        shots = ""
+        for p in ps:
+            n += 1
+            shots += p.shot(n, f"{name} {title}" if name else "")
+        grid += (f'<section class="month" id="{name.lower()}"><h2>{name}</h2><div class="rows">{shots}</div></section>' if name
+                 else f'<div class="rows">{shots}</div>')
+    return (f'<div class="series" data-start="{start}">{vh(title)}<div class="all">{intro}{grid}</div>'
+            f'<div class="one" hidden><div class="stage"><img alt=""><button type="button" class="prev" aria-label="Previous photograph"></button>'
+            f'<button type="button" class="next" aria-label="Next photograph"></button></div><p class="caption"></p></div>'
+            f'<div class="bar"><strong>{esc(title)}</strong><span class="count" aria-live="polite">{count(total)}</span>'
+            f'<button type="button" class="toggle" aria-label="Show all photographs" hidden>{GRID}</button></div></div>')
 
 
 def build():
     projects, years, words = load_projects(), load_archive(), load_words()
     public = [p for p in projects if not p["draft"]]
 
-    # Home
-    hero = [(Photo(r, ""), pos) for r, pos in HERO]
-    home = ('<h1 class="vh">Macondo Photo Project</h1><section class="hero" aria-label="Featured photographs">'
-            + "".join(f'<img src="photos/{p.url}" alt="" style="object-position:{pos}"{" class=on" if i == 0 else " loading=lazy"}>' for i, (p, pos) in enumerate(hero))
-            + f'<button class="circ prev" type="button" aria-label="Previous photo">{CIRC_L}</button><button class="circ next" type="button" aria-label="Next photo">{CIRC_R}</button></section>'
-            '<p class="intro">Documentary and street photography from Luxembourg and beyond: stations, villages and city streets, '
-            'and the people who pass through them. Photographs from the province, one platform at a time.</p>')
-    if public:
-        home += (f'<h2 class="kicker"><a href="projects.html">Projects</a></h2><div class="carousel"><button class="arrow prev" type="button" aria-label="Previous">{ARROW_L}</button>'
-                 f'<div class="track">{"".join(map(card, public))}</div><button class="arrow next" type="button" aria-label="Next">{ARROW_R}</button></div>')
-    if years:
-        home += f'<h2 class="kicker"><a href="archive.html">Archive</a></h2><div class="years">{"".join(map(year_box, years[:3]))}</div>'
-    if words:
-        w = words[0]
-        first = w["text"].split("\n\n")[0]
-        home += (f'<h2 class="kicker"><a href="words.html">Words</a></h2><a class="excerpt" href="{w["url"]}" lang="{w["lang"]}">'
-                 f'<strong>{esc(w["title"])}</strong><span>{esc(first)}</span></a>')
-    write("index.html", SITE, home, "Documentary and street photography by Macondo Photo Project.")
+    def section(name, url, items):
+        return f'<section class="band {name.lower()}"><h2><a href="{url}">{name}</a></h2>{tiles(items)}</section>' if items else ""
 
-    # Projects
-    write("projects.html", "Projects", ruled("Projects") + f'<div class="cards">{"".join(map(card, public))}</div>', "Finished photographic series.")
+    write("index.html", SITE, vh(SITE)
+          + section("Projects", "projects.html", [project_tile(p, True) for p in public])
+          + section("Archive", "archive.html", [year_tile(y) for y in years[:3]])
+          + section("Words", "words.html", [word_tile(w) for w in words[:3]]),
+          "Documentary and street photography by Macondo Photo Project.")
+
+    write("projects.html", "Projects", vh("Projects") + tiles([project_tile(p, True) for p in public]), "Finished photographic series.")
     for p in projects:
-        body = ruled(p["title"])
-        if p["text"]:
-            body += f'<div class="gallery-note">{paragraphs(p["text"])}</div>'
-        body += '<div class="sequence">' + "".join(x.button("frame", "(max-width:760px) 100vw, 1000px", i == 0) for i, x in enumerate(p["photos"])) + "</div>"
+        intro = f'<div class="note">{paragraphs(p["text"])}</div>' if p["text"] else ""
+        if p["photos"]:
+            body = series(p["title"], "single", [(None, p["photos"])], intro)
+        else:
+            body = f'<h1 class="plain">{esc(p["title"])}</h1>{intro}'
         if p in public:
-            body += pager(public, public.index(p), lambda x: x["title"])
+            body += more(public, public.index(p), lambda x: x["title"])
         write(p["url"], p["title"], body, f'{p["title"]}, a photographic series by {SITE}.', "projects.html", not p["draft"])
 
-    # Archive
-    write("archive.html", "Archive", ruled("Archive") + f'<div class="years">{"".join(map(year_box, years))}</div>', "Single photographs, year by year.")
-    old_first = years[::-1]
-    for i, y in enumerate(old_first):
-        jump = "".join(f'<a href="#{m.lower()}">{m}</a>' for m, _ in y["months"])
-        body = ruled(y["year"]) + (f'<nav class="months" aria-label="Months">{jump}</nav>' if len(y["months"]) > 1 else "")
-        for m, ps in y["months"]:
-            body += (f'<section class="month" id="{m.lower()}"><h2>{m}</h2><div class="rows">'
-                     + "".join(x.button("thin", "(max-width:760px) 60vw, 420px") for x in ps) + "</div></section>")
-        write(y["url"], y["year"], body + pager(old_first, i, lambda x: x["year"]), f'Photographs from {y["year"]}.', "archive.html")
+    write("archive.html", "Archive", vh("Archive") + f'<div class="archive">{tiles([year_tile(y) for y in years])}</div>', "Single photographs, year by year.")
+    for i, y in enumerate(years):
+        write(y["url"], y["year"], series(y["year"], "grid", y["months"]) + more(years, i, lambda x: x["year"]),
+              f'Photographs from {y["year"]}.', "archive.html")
 
-    # Words
-    items = "".join(f'<li><a href="{w["url"]}" lang="{w["lang"]}">{esc(w["title"])}</a></li>' for w in words)
-    write("words.html", "Words", ruled("Words") + f'<ul class="titles">{items}</ul>', "Poems and texts.")
+    write("words.html", "Words", vh("Words") + tiles([word_tile(w) for w in words]), "Poems and texts.")
     for i, w in enumerate(words):
         stanzas = "".join(f"<p>{esc(s)}</p>" for s in w["text"].split("\n\n"))
-        pic = w["photo"].button("frame", "(max-width:760px) 100vw, 520px", True) if w["photo"] else ""
-        body = (f'<article class="poem{" with-photo" if pic else ""}">{pic}<div class="text" lang="{w["lang"]}"><h1>{esc(w["title"])}</h1>{stanzas}</div></article>'
-                + pager(words, i, lambda x: x["title"]))
-        write(w["url"], w["title"], body, w["title"], "words.html")
+        pic = w["photo"].tile_img("(max-width:760px) 92vw, 520px", True) if w["photo"] else ""
+        write(w["url"], w["title"], f'<article class="poem">{pic}<div class="text" lang="{w["lang"]}"><h1>{esc(w["title"])}</h1>{stanzas}</div></article>'
+              + more(words, i, lambda x: x["title"]), w["title"], "words.html")
 
     for slug in ("about", "contact"):
-        write(f"{slug}.html", slug.title(), ruled(slug.title()) + (CONTENT / f"{slug}.html").read_text(encoding="utf-8"), f"{slug.title()} — {SITE}.")
+        write(f"{slug}.html", slug.title(), vh(slug.title()) + (CONTENT / f"{slug}.html").read_text(encoding="utf-8"), f"{slug.title()} — {SITE}.")
 
     # Remove pages and thumbnails that no longer have a source
     for f in ROOT.glob("*.html"):
