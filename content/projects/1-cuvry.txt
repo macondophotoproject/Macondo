@@ -1,6 +1,6 @@
-title: Couvry
+title: Cuvry
 year: 2012
-folder: couvry
+folder: cuvry
 ---
 ---
 01-chair.jpg | A wooden chair against peeling floral wallpaper, next to an open door onto a green and yellow room
