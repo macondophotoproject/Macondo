@@ -13,13 +13,15 @@ Non si modificano i file `.html` a mano: li scrive `build.py` a partire dalle fo
 | Foto d'archivio | `photos/archive/<anno>/<mese>/`, per esempio `photos/archive/2012/05/` |
 | Foto di copertina di un anno | `content/archive.txt` |
 | Poesie e testi | `content/words/<numero>-<nome>.txt`, l'eventuale foto in `photos/words/` |
-| About e Contact | `content/about.html`, `content/contact.html` |
+| Biography e Contact | `content/biography.html`, `content/contact.html` |
 
 Le foto si descrivono nella terza parte del file di un progetto (dopo il secondo `---`), una per riga:
 
     01-chair.jpg | Descrizione per chi non vede la foto | Didascalia che compare sotto la foto
 
-La didascalia è facoltativa. Le foto non vengono mai tagliate.
+La didascalia è facoltativa.
+
+Le copertine hanno tutte la stessa forma, quindi vengono tagliate: `crop: 50% 100%` nel file del progetto (o in `content/archive.txt` per gli anni) dice quale parte tenere, prima da sinistra a destra e poi dall'alto in basso. Dentro un progetto le foto sono sempre intere.
 
 Un progetto con `draft: yes` ha la sua pagina ma non compare nel sito. Attenzione: il repository è pubblico, quindi le foto caricate qui si possono comunque trovare.
 

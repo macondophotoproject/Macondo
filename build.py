@@ -70,14 +70,19 @@ class Photo:
                 f'width="{self.w}" height="{self.h}" alt="{esc(self.alt)}"{"" if eager else " loading=lazy"}>')
 
     def tile_img(self, sizes, eager=False):
-        """Whole photo, never cropped: portraits get narrower so that all photos weigh the same."""
+        """Whole photo"""
         return f'<span class="pic" style="--r:{self.w / self.h:.4f}">{self.img(sizes, eager)}</span>'
+
+    def cover_img(self, sizes, crop, eager=False):
+        """Cover: every cover has the same shape. crop says which part to keep, e.g. 50% 100% for the bottom."""
+        return f'<span class="cover" style="--crop:{crop or "50% 50%"}">{self.img(sizes, eager)}</span>'
 
     def shot(self, n, label=""):
         """Thumbnail that opens photo n of the series"""
         cap = self.caption or label
         return (f'<a class="shot" href="#{n}" style="--r:{self.w / self.h:.4f}" data-full="photos/{self.url}" data-w="{self.w}" data-h="{self.h}"'
-                f'{f' data-caption="{esc(cap)}"' if cap else ""}>{self.img("(max-width:760px) 60vw, 420px", n <= 4)}</a>')
+                f'{f' data-caption="{esc(cap)}"' if cap else ""}>{self.tile_img("(max-width:760px) 45vw, 300px", n <= 8)}'
+                f'{f"<small>{esc(self.caption)}</small>" if self.caption else ""}</a>')
 
 
 USED = set()
@@ -116,7 +121,7 @@ def load_projects():
         names = [p.name for p in jpgs(d)]
         photos = [Photo(f'projects/{m["folder"]}/{n}', alts.get(n, f'{m["title"]}, photograph {i}')) for i, n in enumerate(names, 1)]
         cover = next((p for p in photos if p.rel.endswith("/" + m.get("cover", "\0"))), photos[0] if photos else None)
-        out.append(dict(title=m["title"], year=m.get("year", ""), url=m["folder"] + ".html", text=text, photos=photos,
+        out.append(dict(title=m["title"], year=m.get("year", ""), url=m["folder"] + ".html", text=text, photos=photos, crop=m.get("crop", ""),
                         cover=cover, draft=m.get("draft", "").lower() == "yes" or not photos))
     return out
 
@@ -128,8 +133,8 @@ def load_archive():
         bits = [b.strip() for b in line.split("|")]
         if line.startswith("#") or len(bits) < 2:
             continue
-        if bits[1] == "cover" and len(bits) == 3:
-            covers[bits[0]] = bits[2]
+        if bits[1] == "cover" and len(bits) > 2:
+            covers[bits[0]] = (bits[2], bits[3] if len(bits) > 3 else "")
         else:
             alts[bits[0]] = "|".join(bits[1:])
     years = []
@@ -143,8 +148,8 @@ def load_archive():
                 months.append((name, ps))
         if months:
             every = [p for _, ps in months for p in ps]
-            cover = next((p for p in every if p.rel == f"archive/{y.name}/{covers.get(y.name)}"), every[0])
-            years.append(dict(year=y.name, url=f"archive-{y.name}.html", months=months, cover=cover))
+            cover = next((p for p in every if p.rel == f"archive/{y.name}/{covers.get(y.name, ('', ''))[0]}"), every[0])
+            years.append(dict(year=y.name, url=f"archive-{y.name}.html", months=months, cover=cover, crop=covers.get(y.name, ("", ""))[1]))
     return years
 
 
@@ -162,7 +167,7 @@ def load_words():
 
 # ---------- pages ----------
 
-NAV = [("Projects", "projects.html"), ("Archive", "archive.html"), ("Words", "words.html"), ("About", "about.html"), ("Contact", "contact.html")]
+NAV = [("Projects", "projects.html"), ("Archive", "archive.html"), ("Words", "words.html"), ("Biography", "biography.html"), ("Contact", "contact.html")]
 GRID = '<svg viewBox="0 0 22 16" aria-hidden="true"><path d="M.5.5h9v6h-9zM12.5.5h9v6h-9zM.5 9.5h9v6h-9zM12.5 9.5h9v6h-9z"/></svg>'
 BUILT = set()
 
@@ -204,12 +209,12 @@ SIZES = "(max-width:760px) 92vw, 400px"
 
 def project_tile(p, eager=False):
     sub = ", ".join(x for x in (p["year"], count(len(p["photos"]))) if x)
-    return f'<a class="tile" href="{p["url"]}">{p["cover"].tile_img(SIZES, eager)}<strong>{esc(p["title"])}</strong><small>{sub}</small></a>'
+    return f'<a class="tile" href="{p["url"]}">{p["cover"].cover_img(SIZES, p["crop"], eager)}<strong>{esc(p["title"])}</strong><small>{sub}</small></a>'
 
 
 def year_tile(y):
     months = " ".join(f'<a href="{y["url"]}#{m.lower()}">{m}</a>' for m, _ in y["months"])
-    return (f'<div class="tile"><a href="{y["url"]}">{y["cover"].tile_img(SIZES)}<strong>{y["year"]}</strong></a>'
+    return (f'<div class="tile"><a href="{y["url"]}">{y["cover"].cover_img(SIZES, y["crop"])}<strong>{y["year"]}</strong></a>'
             f'<small class="month-links">{months}</small></div>')
 
 
@@ -275,8 +280,8 @@ def build():
         write(w["url"], w["title"], f'<article class="poem">{pic}<div class="text" lang="{w["lang"]}"><h1>{esc(w["title"])}</h1>{stanzas}</div></article>'
               + more(words, i, lambda x: x["title"]), w["title"], "words.html")
 
-    for slug in ("about", "contact"):
-        write(f"{slug}.html", slug.title(), vh(slug.title()) + (CONTENT / f"{slug}.html").read_text(encoding="utf-8"), f"{slug.title()} — {SITE}.")
+    for slug in ("biography", "contact"):
+        write(f"{slug}.html", slug.title(), f'<h1 class="plain">{slug.title()}</h1>' + (CONTENT / f"{slug}.html").read_text(encoding="utf-8"), f"{slug.title()} — {SITE}.")
 
     # Remove pages and thumbnails that no longer have a source
     for f in ROOT.glob("*.html"):

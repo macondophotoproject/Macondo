@@ -8,20 +8,23 @@
   const mod=n=>(n+shots.length)%shots.length;
   const load=n=>{const p=new Image();p.src=shots[mod(n)].dataset.full;return p};
 
+  const align=()=>{cap.style.width=img.offsetWidth+'px'};
+  addEventListener('resize',align);img.addEventListener('load',align);
+
   function show(n,now){
     k=mod(n);const s=shots[k],mine=++turn;
-    all.hidden=true;one.hidden=false;
+    all.hidden=true;one.hidden=false;box.classList.remove('grid');
     count.textContent=(k+1)+' / '+shots.length;
     toggle.setAttribute('aria-label','Show all photographs');
     const put=()=>{if(mine!==turn)return;
       img.width=s.dataset.w;img.height=s.dataset.h;img.src=s.dataset.full;img.alt=s.querySelector('img').alt;
-      cap.textContent=s.dataset.caption||'';img.classList.remove('out')};
+      cap.textContent=s.dataset.caption||'';img.classList.remove('out');align()};
     if(now)put();
     else{img.classList.add('out');const p=load(k),wait=new Promise(r=>setTimeout(r,280));
       Promise.all([p.decode().catch(()=>{}),wait]).then(put)}
     load(k+1);load(k-1);
   }
-  function grid(){turn++;one.hidden=true;all.hidden=false;count.textContent=total;toggle.setAttribute('aria-label','Show one photograph at a time')}
+  function grid(){turn++;one.hidden=true;all.hidden=false;box.classList.add('grid');count.textContent=total;toggle.setAttribute('aria-label','Show one photograph at a time')}
   function route(){
     const h=location.hash.slice(1);
     if(/^\d+$/.test(h)&&+h>=1&&+h<=shots.length){show(+h-1,one.hidden);scrollTo(0,0)}
