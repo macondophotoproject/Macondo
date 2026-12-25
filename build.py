@@ -49,9 +49,9 @@ def prepare(path):
 
 class Photo:
     def __init__(self, rel, alt):
-        # "description | caption": the description is for people who cannot see the photo, the caption is shown under it
-        alt, _, caption = alt.partition("|")
-        self.rel, self.alt, self.caption, self.url = rel, alt.strip(), caption.strip(), quote(rel)
+        # "description | caption | crop": the description is for people who cannot see the photo, the caption is shown under it
+        alt, caption, crop = ([x.strip() for x in alt.split("|")] + ["", ""])[:3]
+        self.rel, self.alt, self.caption, self.crop, self.url = rel, alt, caption, crop, quote(rel)
         src, th = PHOTOS / rel, THUMBS / rel
         if not src.exists():
             raise SystemExit(f"Photo not found: photos/{rel}")
@@ -77,11 +77,12 @@ class Photo:
         """Cover: every cover has the same shape. crop says which part to keep, e.g. 50% 100% for the bottom."""
         return f'<span class="cover" style="--crop:{crop or "50% 50%"}">{self.img(sizes, eager)}</span>'
 
-    def shot(self, n, label=""):
-        """Thumbnail that opens photo n of the series"""
+    def shot(self, n, label="", link=""):
+        """Thumbnail that opens photo n of the series. All thumbnails have the same shape; the opened photo is whole."""
         cap = self.caption or label
-        return (f'<a class="shot" href="#{n}" style="--r:{self.w / self.h:.4f}" data-full="photos/{self.url}" data-w="{self.w}" data-h="{self.h}"'
-                f'{f' data-caption="{esc(cap)}"' if cap else ""}>{self.tile_img("(max-width:760px) 45vw, 300px", n <= 8)}'
+        return (f'<a class="shot" href="#{n}" data-full="photos/{self.url}" data-w="{self.w}" data-h="{self.h}"'
+                f'{f' data-caption="{esc(cap)}"' if cap else ""}{f' data-link="{link}"' if link else ""}>'
+                f'{self.cover_img("(max-width:760px) 45vw, 300px", self.crop, n <= 8)}'
                 f'{f"<small>{esc(self.caption)}</small>" if self.caption else ""}</a>')
 
 
@@ -168,6 +169,7 @@ def load_words():
 # ---------- pages ----------
 
 NAV = [("Projects", "projects.html"), ("Archive", "archive.html"), ("Words", "words.html"), ("Biography", "biography.html"), ("Contact", "contact.html")]
+BACK = '<svg viewBox="0 0 24 14" aria-hidden="true"><path d="M23 7H2M8 1 2 7l6 6"/></svg>'
 GRID = '<svg viewBox="0 0 22 16" aria-hidden="true"><path d="M.5.5h9v6h-9zM12.5.5h9v6h-9zM.5 9.5h9v6h-9zM12.5 9.5h9v6h-9z"/></svg>'
 BUILT = set()
 
@@ -181,15 +183,21 @@ def write(name, title, body, desc, section=None, index=True):
         f'<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">'
         f'<title>{esc(full)}</title><meta name="description" content="{esc(desc)}">'
         f'{"" if index else "<meta name=robots content=noindex>"}'
-        f'<link rel="stylesheet" href="{asset("style.css")}"></head>\n'
+        f'<script>document.documentElement.className="js"</script><link rel="stylesheet" href="{asset("style.css")}"></head>\n'
         f'<body><header class="site-head"><a class="logo" href="index.html"><img src="logo.png" width="118" height="48" alt="{SITE}"></a>'
-        f'<nav aria-label="Main"><ul>{nav}</ul></nav></header>\n<main>{body}</main>\n'
+        f'<button type="button" class="menu" aria-expanded="false" aria-controls="nav" aria-label="Menu"><i></i><i></i><i></i></button>'
+        f'<nav id="nav" aria-label="Main"><ul>{nav}</ul></nav></header>\n<main>{body}</main>\n'
         f'<footer class="site-foot">© {SITE}</footer><script src="{asset("site.js")}"></script></body></html>\n', encoding="utf-8")
     BUILT.add(name)
 
 
 def vh(t):
     return f'<h1 class="vh">{esc(t)}</h1>'
+
+
+def section_title(t):
+    """Shown as a title row on phones; on larger screens the menu already says where you are"""
+    return f'<h1 class="section">{esc(t)}</h1>'
 
 
 def count(n):
@@ -227,8 +235,8 @@ def tiles(items):
     return f'<div class="tiles">{"".join(items)}</div>'
 
 
-def series(title, start, groups, intro=""):
-    """Photos one at a time, or all together. start: 'single' or 'grid'. groups: [(month or None, [Photo])]"""
+def series(title, start, groups, back, intro=""):
+    """Photos one at a time, or all together. start: 'single' or 'grid'. groups: [(month or None, [Photo])]. back: (name, url)"""
     n, total, grid = 0, sum(len(ps) for _, ps in groups), ""
     for name, ps in groups:
         shots = ""
@@ -237,51 +245,62 @@ def series(title, start, groups, intro=""):
             shots += p.shot(n, f"{name} {title}" if name else "")
         grid += (f'<section class="month" id="{name.lower()}"><h2>{name}</h2><div class="rows">{shots}</div></section>' if name
                  else f'<div class="rows">{shots}</div>')
-    return (f'<div class="series" data-start="{start}">{vh(title)}<div class="all">{intro}{grid}</div>'
-            f'<div class="one" hidden><div class="stage"><img alt=""><button type="button" class="prev" aria-label="Previous photograph"></button>'
-            f'<button type="button" class="next" aria-label="Next photograph"></button></div><p class="caption"></p></div>'
+    return (f'<a class="section back" href="{back[1]}">{back[0]}{BACK}</a>'
+            f'<div class="series grid" data-start="{start}">{vh(title)}{viewer()}'
             f'<div class="bar"><strong>{esc(title)}</strong><span class="count" aria-live="polite">{count(total)}</span>'
-            f'<button type="button" class="toggle" aria-label="Show all photographs" hidden>{GRID}</button></div></div>')
+            f'<button type="button" class="toggle" aria-label="Show all photographs" hidden>{GRID}</button></div>'
+            f'<div class="all">{intro}{grid}</div></div>')
+
+
+def viewer():
+    return ('<div class="one"><div class="stage"><img alt=""><button type="button" class="prev" aria-label="Previous photograph"></button>'
+            '<button type="button" class="next" aria-label="Next photograph"></button></div><p class="caption"></p></div>')
+
+
+def home(projects):
+    """A selection, one large photograph at a time; the title below leads to its project"""
+    owner = {p.rel: (x["title"], x["url"], p) for x in projects for p in x["photos"]}
+    lines = [l.strip() for l in (CONTENT / "home.txt").read_text(encoding="utf-8").splitlines() if l.strip() and l[0] != "#"]
+    missing = [l for l in lines if l not in owner]
+    if missing:
+        raise SystemExit(f"content/home.txt: not in a public project: {', '.join(missing)}")
+    shots = "".join(owner[l][2].shot(n, owner[l][0], owner[l][1]) for n, l in enumerate(lines, 1))
+    return (f'<div class="series home grid" data-start="single">{vh(SITE)}{viewer()}'
+            f'<div class="bar"><span class="count" aria-live="polite"></span><a class="from"></a></div>'
+            f'<div class="all"><div class="rows">{shots}</div></div></div>')
 
 
 def build():
     projects, years, words = load_projects(), load_archive(), load_words()
     public = [p for p in projects if not p["draft"]]
 
-    def section(name, url, items):
-        return f'<section class="band {name.lower()}"><h2><a href="{url}">{name}</a></h2>{tiles(items)}</section>' if items else ""
+    write("index.html", SITE, home(public), "Documentary and street photography by Macondo Photo Project.")
 
-    write("index.html", SITE, vh(SITE)
-          + section("Projects", "projects.html", [project_tile(p, True) for p in public])
-          + section("Archive", "archive.html", [year_tile(y) for y in years[:3]])
-          + section("Words", "words.html", [word_tile(w) for w in words[:3]]),
-          "Documentary and street photography by Macondo Photo Project.")
-
-    write("projects.html", "Projects", vh("Projects") + tiles([project_tile(p, True) for p in public]), "Finished photographic series.")
+    write("projects.html", "Projects", section_title("Projects") + tiles([project_tile(p, True) for p in public]), "Finished photographic series.")
     for p in projects:
         intro = f'<div class="note">{paragraphs(p["text"])}</div>' if p["text"] else ""
         if p["photos"]:
-            body = series(p["title"], "single", [(None, p["photos"])], intro)
+            body = series(p["title"], "single", [(None, p["photos"])], ("Projects", "projects.html"), intro)
         else:
             body = f'<h1 class="plain">{esc(p["title"])}</h1>{intro}'
         if p in public:
             body += more(public, public.index(p), lambda x: x["title"])
         write(p["url"], p["title"], body, f'{p["title"]}, a photographic series by {SITE}.', "projects.html", not p["draft"])
 
-    write("archive.html", "Archive", vh("Archive") + f'<div class="archive">{tiles([year_tile(y) for y in years])}</div>', "Single photographs, year by year.")
+    write("archive.html", "Archive", section_title("Archive") + f'<div class="archive">{tiles([year_tile(y) for y in years])}</div>', "Single photographs, year by year.")
     for i, y in enumerate(years):
-        write(y["url"], y["year"], series(y["year"], "grid", y["months"]) + more(years, i, lambda x: x["year"]),
+        write(y["url"], y["year"], series(y["year"], "grid", y["months"], ("Archive", "archive.html")) + more(years, i, lambda x: x["year"]),
               f'Photographs from {y["year"]}.', "archive.html")
 
-    write("words.html", "Words", vh("Words") + tiles([word_tile(w) for w in words]), "Poems and texts.")
+    write("words.html", "Words", section_title("Words") + tiles([word_tile(w) for w in words]), "Poems and texts.")
     for i, w in enumerate(words):
         stanzas = "".join(f"<p>{esc(s)}</p>" for s in w["text"].split("\n\n"))
         pic = w["photo"].tile_img("(max-width:760px) 92vw, 520px", True) if w["photo"] else ""
-        write(w["url"], w["title"], f'<article class="poem">{pic}<div class="text" lang="{w["lang"]}"><h1>{esc(w["title"])}</h1>{stanzas}</div></article>'
+        write(w["url"], w["title"], f'<a class="section back" href="words.html">Words{BACK}</a><article class="poem">{pic}<div class="text" lang="{w["lang"]}"><h1>{esc(w["title"])}</h1>{stanzas}</div></article>'
               + more(words, i, lambda x: x["title"]), w["title"], "words.html")
 
     for slug in ("biography", "contact"):
-        write(f"{slug}.html", slug.title(), f'<h1 class="plain">{slug.title()}</h1>' + (CONTENT / f"{slug}.html").read_text(encoding="utf-8"), f"{slug.title()} — {SITE}.")
+        write(f"{slug}.html", slug.title(), f'<h1 class="plain rule">{slug.title()}</h1>' + (CONTENT / f"{slug}.html").read_text(encoding="utf-8"), f"{slug.title()} — {SITE}.")
 
     # Remove pages and thumbnails that no longer have a source
     for f in ROOT.glob("*.html"):
