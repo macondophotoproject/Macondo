@@ -10,7 +10,7 @@ content/                         titles and texts
 
 Needs Pillow (pip3 install pillow). See README.md.
 """
-import html, io, pathlib
+import hashlib, html, io, pathlib
 from urllib.parse import quote
 from PIL import Image, ImageCms, ImageOps
 
@@ -23,6 +23,11 @@ HERO = [("projects/porto/02-kappa.jpg", "50% 40%"), ("projects/porto/09-postboxe
         ("projects/porto/01-tiled-wall.jpg", "50% 82%"), ("projects/porto/03-photo-booth.jpg", "50% 52%"),
         ("projects/porto/05-cavalinho.jpg", "50% 60%")]
 esc = html.escape
+
+
+def asset(name):
+    """Address that changes with the content, so browsers never mix an old style with new pages."""
+    return f"{name}?v={hashlib.sha256((ROOT / name).read_bytes()).hexdigest()[:8]}"
 
 
 # ---------- photos ----------
@@ -168,12 +173,12 @@ def write(name, title, body, desc, section=None, index=True):
         f'<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">'
         f'<title>{esc(full)}</title><meta name="description" content="{esc(desc)}">'
         f'{"" if index else "<meta name=robots content=noindex>"}'
-        f'<link rel="stylesheet" href="style.css"></head>\n'
+        f'<link rel="stylesheet" href="{asset("style.css")}"></head>\n'
         f'<body><header class="site-head"><div class="in">'
-        f'<a class="logo" href="index.html"><img src="logo-white.png" width="600" height="246" alt="{SITE}"></a>'
+        f'<a class="logo" href="index.html"><img src="logo-white.png" width="136" height="56" alt="{SITE}"></a>'
         f'<button class="burger" type="button" aria-label="Menu" aria-expanded="false"><svg viewBox="0 0 24 24" stroke-width="1"><path d="M3 7h18M3 12h18M3 17h18"/></svg></button>'
         f'<ul class="nav">{nav}</ul></div></header>\n<main>{body}</main>\n'
-        f'<footer class="site-foot">© {SITE}. All rights reserved.</footer><script src="site.js"></script></body></html>\n', encoding="utf-8")
+        f'<footer class="site-foot">© {SITE}. All rights reserved.</footer><script src="{asset("site.js")}"></script></body></html>\n', encoding="utf-8")
     BUILT.add(name)
 
 
