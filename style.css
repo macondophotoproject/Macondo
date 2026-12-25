@@ -62,8 +62,8 @@ main:has(.home) + .site-foot{padding-top:0}
 .stage img{width:auto;max-height:100%;min-height:0;transition:opacity .28s var(--ease)}
 .stage img.out{opacity:0}
 .stage button{position:absolute;top:0;bottom:0;width:50%}
-.stage .prev{left:0;cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='24' fill='none'%3E%3Cpath d='M42 12H3M13 2 3 12l10 10' stroke='%23fff' stroke-width='4'/%3E%3Cpath d='M42 12H3M13 2 3 12l10 10' stroke='%23111' stroke-width='1.4'/%3E%3C/svg%3E") 22 12,w-resize}
-.stage .next{right:0;cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='24' fill='none'%3E%3Cpath d='M2 12h39M31 2l10 10-10 10' stroke='%23fff' stroke-width='4'/%3E%3Cpath d='M2 12h39M31 2l10 10-10 10' stroke='%23111' stroke-width='1.4'/%3E%3C/svg%3E") 22 12,e-resize}
+.stage .prev{left:0;cursor:pointer}
+.stage .next{right:0;cursor:pointer}
 .stage button:focus-visible{outline-offset:-6px}
 .caption{height:44px;margin:0 auto;padding-top:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bar{position:sticky;bottom:0;z-index:4;background:#fff;margin:0 var(--side);border-top:1px solid var(--line);min-height:var(--bar);padding-bottom:env(safe-area-inset-bottom,0px);display:flex;align-items:center;gap:18px}
