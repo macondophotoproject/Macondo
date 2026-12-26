@@ -287,7 +287,7 @@ def build():
             body += more(public, public.index(p), lambda x: x["title"])
         write(p["url"], p["title"], body, f'{p["title"]}, a photographic series by {SITE}.', "projects.html", not p["draft"])
 
-    write("archive.html", "Archive", section_title("Archive") + f'<div class="archive">{tiles([year_tile(y) for y in years])}</div>', "Single photographs, year by year.")
+    write("archive.html", "Archive", section_title("Archive") + (f'<div class="archive">{tiles([year_tile(y) for y in years])}</div>' if years else '<p class="empty">Photographs to come.</p>'), "Single photographs, year by year.")
     for i, y in enumerate(years):
         write(y["url"], y["year"], series(y["year"], "grid", y["months"], ("Archive", "archive.html")) + more(years, i, lambda x: x["year"]),
               f'Photographs from {y["year"]}.', "archive.html")

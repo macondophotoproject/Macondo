@@ -91,6 +91,7 @@ html:not(.js) .home .all{display:block}
 .plain{margin:0;padding:0 var(--side) 14px;font-size:13px;font-weight:600}
 .rule{margin:0 var(--side);padding:16px 0 18px;border-top:1px solid var(--line)}
 .plain + .note{padding:0 var(--side)}
+.empty{margin:0;padding:0 var(--side);color:var(--soft)}
 .more{margin:0;padding:40px var(--side) 0}
 
 /* Words */

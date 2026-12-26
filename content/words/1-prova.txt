@@ -1,6 +1,5 @@
 title: Titolo di prova
 lang: it
-photo: sample.jpg
 ---
 Qui andrà la prima strofa,
 un verso per riga,
@@ -8,4 +7,4 @@ con gli a capo come li scrivi tu.
 
 Una riga vuota
 separa le strofe,
-e la fotografia sta accanto al testo.
+e il testo respira.

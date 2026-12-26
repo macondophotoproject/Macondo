@@ -2,6 +2,3 @@
 #     2012 | cover | 05/chair.jpg | 50% 100%
 # Optional. Photo description and caption:
 #     2012/05/chair.jpg | A wooden chair by a door | Cuvry, 2012
-2016 | cover | 07/sample-1.jpg | 50% 100%
-2012 | cover | 05/sample-1.jpg | 50% 42%
-2008 | cover | 04/sample-3.jpg | 60% 50%

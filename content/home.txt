@@ -1,6 +1,2 @@
 # Photos on the home page, one per line, in order.
 projects/cuvry/01-chair.jpg
-projects/porto/01-tiled-wall.jpg
-projects/porto/02-kappa.jpg
-projects/porto/03-photo-booth.jpg
-projects/porto/09-postboxes.jpg

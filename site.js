@@ -43,10 +43,11 @@
     else show(0,true);
   }
   // Paging replaces the address, so the Back button leaves the series in one step
-  const go=n=>{show(n);history.replaceState(null,'','#'+(k+1))};
+  const go=n=>{if(shots.length<2)return;show(n);history.replaceState(null,'','#'+(k+1))};
   const toGrid=()=>{grid();history.pushState(null,'','#all');shots[k].scrollIntoView({block:'center'})};
   q('.prev').addEventListener('click',()=>go(k-1));
   q('.next').addEventListener('click',()=>go(k+1));
+  if(shots.length<2)st.querySelectorAll('button').forEach(b=>b.hidden=true);
   if(toggle){
     toggle.hidden=shots.length<2;
     toggle.addEventListener('click',()=>{
