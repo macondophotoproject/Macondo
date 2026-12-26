@@ -13,7 +13,7 @@ Non si modificano i file `.html` a mano: li scrive `build.py` a partire dalle fo
 | Foto d'archivio | `photos/archive/<anno>/<mese>/`, per esempio `photos/archive/2012/05/` |
 | Foto di copertina di un anno | `content/archive.txt` |
 | Poesie e testi | `content/words/<numero>-<nome>.txt`, l'eventuale foto in `photos/words/` |
-| Foto della home | `content/home.txt`, un percorso per riga, nell'ordine in cui scorrono |
+| Foto della home | `content/home.txt`, un percorso per riga, nell'ordine in cui scorrono; anche dall'archivio, per esempio `archive/2012/05/chair.jpg` |
 | Biography e Contact | `content/biography.html`, `content/contact.html` |
 
 Le foto si descrivono nella terza parte del file di un progetto (dopo il secondo `---`), una per riga:

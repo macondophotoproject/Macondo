@@ -257,13 +257,16 @@ def viewer():
             '<button type="button" class="next" aria-label="Next photograph"></button></div><p class="caption"></p></div>')
 
 
-def home(projects):
-    """A selection, one large photograph at a time; the title below leads to its project"""
+def home(projects, years):
+    """A selection, one large photograph at a time; the title below leads to its project, or to the photo in its archive year"""
     owner = {p.rel: (x["title"], x["url"], p) for x in projects for p in x["photos"]}
+    for y in years:
+        for n, p in enumerate((p for _, ps in y["months"] for p in ps), 1):
+            owner[p.rel] = (y["year"], f'{y["url"]}#{n}', p)
     lines = [l.strip() for l in (CONTENT / "home.txt").read_text(encoding="utf-8").splitlines() if l.strip() and l[0] != "#"]
     missing = [l for l in lines if l not in owner]
     if missing:
-        raise SystemExit(f"content/home.txt: not in a public project: {', '.join(missing)}")
+        raise SystemExit(f"content/home.txt: not in a public project or in the archive: {', '.join(missing)}")
     shots = "".join(owner[l][2].shot(n, owner[l][0], owner[l][1]) for n, l in enumerate(lines, 1))
     return (f'<div class="series home grid" data-start="single">{vh(SITE)}{viewer()}'
             f'<div class="bar"><span class="count" aria-live="polite"></span><a class="from"></a></div>'
@@ -274,7 +277,7 @@ def build():
     projects, years, words = load_projects(), load_archive(), load_words()
     public = [p for p in projects if not p["draft"]]
 
-    write("index.html", SITE, home(public), "Documentary and street photography by Macondo Photo Project.")
+    write("index.html", SITE, home(public, years), "Documentary and street photography by Macondo Photo Project.")
 
     write("projects.html", "Projects", section_title("Projects") + tiles([project_tile(p, True) for p in public]), "Finished photographic series.")
     for p in projects:
