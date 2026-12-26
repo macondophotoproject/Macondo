@@ -1,32 +1,32 @@
-# Optional. Cover of a year, and which part of it to keep (left-right, top-bottom):
-#     2012 | cover | 05/chair.jpg | 50% 100%
+# Optional. Cover of a year:
+#     2012 | cover | 05/chair.jpg
 # Optional. Photo description and caption:
 #     2012/05/chair.jpg | A wooden chair by a door | Cuvry, 2012
-2010 | cover | 09/03-celestial-walk.jpg | 50% 60%
-2011 | cover | 07/01-backlit-drama.jpg | 50% 35%
-2012 | cover | 03/01-ghost.jpg | 50% 30%
+2010 | cover | 09/03-celestial-walk.jpg
+2011 | cover | 07/01-backlit-drama.jpg
+2012 | cover | 03/01-ghost.jpg
 2010/08/01-walk.jpg | A blurred figure in a white skirt walking past a sunlit ochre wall | Walk
-2010/08/02-little-joy.jpg | An elderly man in a cap leaning on the railing of a brightly lit fairground ride | Little joy | 50% 100%
-2010/09/01-napoleon.jpg | A carousel horse in front of the Eiffel Tower under a grey sky | Napoleon | 50% 90%
+2010/08/02-little-joy.jpg | An elderly man in a cap leaning on the railing of a brightly lit fairground ride | Little joy
+2010/09/01-napoleon.jpg | A carousel horse in front of the Eiffel Tower under a grey sky | Napoleon
 2010/09/02-sitting.jpg | Torn street poster of a seated figure on a wall above cobblestones | Sitting
-2010/09/03-celestial-walk.jpg | Two small figures crossing a footbridge, reflected among clouds | Celestial Walk | 50% 60%
+2010/09/03-celestial-walk.jpg | Two small figures crossing a footbridge, reflected among clouds | Celestial Walk
 2010/09/04-metro.jpg | A man in white walking along the platform of Saint-Michel Notre-Dame station | Métro
-2010/09/05-the-dance-of-the-muse.jpg | A dancer painted on a window above city rooftops | The Dance of the Muse | 50% 5%
-2010/10/01-blue.jpg | A person standing under a single blue neon light | Blue | 50% 85%
-2010/11/01-diva.jpg | Two blonde women in a bar with red leather seats | Diva | 50% 50%
+2010/09/05-the-dance-of-the-muse.jpg | A dancer painted on a window above city rooftops | The Dance of the Muse
+2010/10/01-blue.jpg | A person standing under a single blue neon light | Blue
+2010/11/01-diva.jpg | Two blonde women in a bar with red leather seats | Diva
 2010/12/01-glimpses-of-the-sienese-countryside.jpg | Heavy blue clouds over a dark green field | Glimpses of the Sienese countryside
 2010/12/02-la-grande-bellezza.jpg | A stone fountain with a reclining figure, half in shadow | La grande bellezza
 2010/12/03-rainy-reflections.jpg | Two people with umbrellas in front of water full of city lights | Rainy Reflections
-2010/12/04-the-joker.jpg | A hooded face lit from below in the dark | The Joker | 50% 62%
-2011/01/01-night-symmetry.jpg | The moon and a cable above a lit stone wall at night | Night Symmetry | 50% 8%
-2011/02/01-faded-cut.jpg | A white-haired woman in a fur coat, cut in two by a pole | Faded Cut | 50% 90%
+2010/12/04-the-joker.jpg | A hooded face lit from below in the dark | The Joker
+2011/01/01-night-symmetry.jpg | The moon and a cable above a lit stone wall at night | Night Symmetry
+2011/02/01-faded-cut.jpg | A white-haired woman in a fur coat, cut in two by a pole | Faded Cut
 2011/02/02-liminal-glow.jpg | A narrow corridor in orange and yellow light | Liminal Glow
 2011/02/03-frosted-portal.jpg | An arched window reflected in a puddle beside pale ground | Frosted Portal
-2011/02/04-lost.jpg | A child in a hooded top sitting on a pink floor, blurred by movement | Lost | 50% 12%
-2011/03/01-smile.jpg | Close view of a freckled face, smiling | Smile! | 50% 35%
-2011/04/01-spark-of-grace.jpg | A performer seen from behind, circled by a ring of fire | Spark of Grace | 50% 8%
-2011/07/01-backlit-drama.jpg | A woman in an armchair on a dark stage, lit from behind | Backlit Drama | 50% 35%
+2011/02/04-lost.jpg | A child in a hooded top sitting on a pink floor, blurred by movement | Lost
+2011/03/01-smile.jpg | Close view of a freckled face, smiling | Smile!
+2011/04/01-spark-of-grace.jpg | A performer seen from behind, circled by a ring of fire | Spark of Grace
+2011/07/01-backlit-drama.jpg | A woman in an armchair on a dark stage, lit from behind | Backlit Drama
 2012/02/01-true-love.jpg | A couple dancing beside a singer under coloured lights | True love
 2012/02/02-nightmare.jpg | A blurred profile of a sleeping person in greenish light | Nightmare
-2012/03/01-ghost.jpg | A small dark window in a rough orange wall crossed by a blurred shape | Ghost | 50% 30%
-2012/06/01-side-look.jpg | Profile of a bearded man looking sideways, lit by flash | Side look | 50% 40%
+2012/03/01-ghost.jpg | A small dark window in a rough orange wall crossed by a blurred shape | Ghost
+2012/06/01-side-look.jpg | Profile of a bearded man looking sideways, lit by flash | Side look

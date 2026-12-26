@@ -49,9 +49,9 @@ def prepare(path):
 
 class Photo:
     def __init__(self, rel, alt):
-        # "description | caption | crop": the description is for people who cannot see the photo, the caption is shown under it
-        alt, caption, crop = ([x.strip() for x in alt.split("|")] + ["", ""])[:3]
-        self.rel, self.alt, self.caption, self.crop, self.url = rel, alt, caption, crop, quote(rel)
+        # "description | caption": the description is for people who cannot see the photo, the caption is shown under it
+        alt, caption = ([x.strip() for x in alt.split("|")] + [""])[:2]
+        self.rel, self.alt, self.caption, self.url = rel, alt, caption, quote(rel)
         src, th = PHOTOS / rel, THUMBS / rel
         if not src.exists():
             raise SystemExit(f"Photo not found: photos/{rel}")
@@ -73,16 +73,17 @@ class Photo:
         """Whole photo"""
         return f'<span class="pic" style="--r:{self.w / self.h:.4f}">{self.img(sizes, eager)}</span>'
 
-    def cover_img(self, sizes, crop, eager=False):
-        """Cover: every cover has the same shape. crop says which part to keep, e.g. 50% 100% for the bottom."""
-        return f'<span class="cover" style="--crop:{crop or "50% 50%"}">{self.img(sizes, eager)}</span>'
+    def cover_img(self, phone, height, eager=False):
+        """Whole photo, never cropped. On larger screens all covers have the same height (at most `height` px, see style.css)."""
+        ratio = self.w / self.h
+        return f'<span class="cover" style="--r:{ratio:.4f}">{self.img(f"(max-width:760px) {phone}, {round(height * ratio)}px", eager)}</span>'
 
     def shot(self, n, label="", link=""):
-        """Thumbnail that opens photo n of the series. All thumbnails have the same shape; the opened photo is whole."""
+        """Thumbnail that opens photo n of the series. The thumbnail shows the whole photo too."""
         cap = self.caption or label
         return (f'<a class="shot" href="#{n}" data-full="photos/{self.url}" data-w="{self.w}" data-h="{self.h}"'
                 f'{f' data-caption="{esc(cap)}"' if cap else ""}{f' data-link="{link}"' if link else ""}>'
-                f'{self.cover_img("(max-width:760px) 45vw, 300px", self.crop, n <= 8)}'
+                f'{self.cover_img("45vw", 260, n <= 8)}'
                 f'{f"<small>{esc(self.caption)}</small>" if self.caption else ""}</a>')
 
 
@@ -122,7 +123,7 @@ def load_projects():
         names = [p.name for p in jpgs(d)]
         photos = [Photo(f'projects/{m["folder"]}/{n}', alts.get(n, f'{m["title"]}, photograph {i}')) for i, n in enumerate(names, 1)]
         cover = next((p for p in photos if p.rel.endswith("/" + m.get("cover", "\0"))), photos[0] if photos else None)
-        out.append(dict(title=m["title"], year=m.get("year", ""), url=m["folder"] + ".html", text=text, photos=photos, crop=m.get("crop", ""),
+        out.append(dict(title=m["title"], year=m.get("year", ""), url=m["folder"] + ".html", text=text, photos=photos,
                         cover=cover, draft=m.get("draft", "").lower() == "yes" or not photos))
     return out
 
@@ -135,7 +136,7 @@ def load_archive():
         if line.startswith("#") or len(bits) < 2:
             continue
         if bits[1] == "cover" and len(bits) > 2:
-            covers[bits[0]] = (bits[2], bits[3] if len(bits) > 3 else "")
+            covers[bits[0]] = bits[2]
         else:
             alts[bits[0]] = "|".join(bits[1:])
     years = []
@@ -149,8 +150,8 @@ def load_archive():
                 months.append((name, ps))
         if months:
             every = [p for _, ps in months for p in ps]
-            cover = next((p for p in every if p.rel == f"archive/{y.name}/{covers.get(y.name, ('', ''))[0]}"), every[0])
-            years.append(dict(year=y.name, url=f"archive-{y.name}.html", months=months, cover=cover, crop=covers.get(y.name, ("", ""))[1]))
+            cover = next((p for p in every if p.rel == f"archive/{y.name}/{covers.get(y.name, '')}"), every[0])
+            years.append(dict(year=y.name, url=f"archive-{y.name}.html", months=months, cover=cover))
     return years
 
 
@@ -212,17 +213,14 @@ def more(items, i, label):
     return f'<p class="more"><a href="{n["url"]}">Next: {esc(label(n))}</a></p>'
 
 
-SIZES = "(max-width:760px) 92vw, 400px"
-
-
 def project_tile(p, eager=False):
     sub = ", ".join(x for x in (p["year"], count(len(p["photos"]))) if x)
-    return f'<a class="tile" href="{p["url"]}">{p["cover"].cover_img(SIZES, p["crop"], eager)}<strong>{esc(p["title"])}</strong><small>{sub}</small></a>'
+    return f'<a class="tile" href="{p["url"]}">{p["cover"].cover_img("92vw", 420, eager)}<strong>{esc(p["title"])}</strong><small>{sub}</small></a>'
 
 
 def year_tile(y):
     months = " ".join(f'<a href="{y["url"]}#{m.lower()}">{m}</a>' for m, _ in y["months"])
-    return (f'<div class="tile"><a href="{y["url"]}">{y["cover"].cover_img(SIZES, y["crop"])}<strong>{y["year"]}</strong></a>'
+    return (f'<div class="tile"><a href="{y["url"]}">{y["cover"].cover_img("45vw", 420)}<strong>{y["year"]}</strong></a>'
             f'<small class="month-links">{months}</small></div>')
 
 
@@ -231,8 +229,8 @@ def word_tile(w):
     return f'<a class="tile verse" href="{w["url"]}" lang="{w["lang"]}"><strong>{esc(w["title"])}</strong><span>{esc(first)}</span></a>'
 
 
-def tiles(items):
-    return f'<div class="tiles">{"".join(items)}</div>'
+def tiles(items, kind="covers"):
+    return f'<div class="tiles {kind}">{"".join(items)}</div>'
 
 
 def series(title, start, groups, back, intro=""):
@@ -295,7 +293,7 @@ def build():
         write(y["url"], y["year"], series(y["year"], "grid", y["months"], ("Archive", "archive.html")) + more(years, i, lambda x: x["year"]),
               f'Photographs from {y["year"]}.', "archive.html")
 
-    write("words.html", "Words", section_title("Words") + tiles([word_tile(w) for w in words]), "Poems and texts.")
+    write("words.html", "Words", section_title("Words") + tiles([word_tile(w) for w in words], "texts"), "Poems and texts.")
     for i, w in enumerate(words):
         stanzas = "".join(f"<p>{esc(s)}</p>" for s in w["text"].split("\n\n"))
         pic = w["photo"].tile_img("(max-width:760px) 92vw, 520px", True) if w["photo"] else ""

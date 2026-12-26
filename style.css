@@ -36,8 +36,11 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(40px,5vw,72px) var(--gap);align-items:start;padding:0 var(--side)}
 .tile{display:block}
 .tile>a{display:block}
-.cover{display:block;aspect-ratio:4/3;overflow:hidden}
-.cover img{width:100%;height:100%;object-fit:cover;object-position:var(--crop)}
+/* Photographs are never cropped: same height, each one as wide as its own shape */
+.cover{display:block;height:var(--h);width:calc(var(--h)*var(--r))}
+.cover img{width:100%;height:100%}
+.covers{--h:clamp(260px,29vw,420px);display:flex;flex-wrap:wrap}
+.covers .tile{width:min-content}
 .pic{display:block}
 .pic img{width:100%}
 .tile strong{display:block;margin-top:14px}
@@ -72,7 +75,7 @@ main:has(.home) + .site-foot{padding-top:0}
 .toggle svg{display:block;width:22px;height:16px;fill:none;stroke:#999}
 .toggle:hover svg{stroke:var(--ink)}
 
-/* A series, all together: four even columns */
+/* A series, all together: rows of whole photographs, all the same height */
 .series.grid .one{display:none}
 .series.grid .bar{position:static}
 .series:not(.grid) .all{display:none}
@@ -84,7 +87,8 @@ html:not(.js) .home .all{display:block}
 .all{padding:4px var(--side) 40px}
 .month{margin-bottom:56px}
 .month h2{margin:0 0 14px;font-size:13px;font-weight:600}
-.rows{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(28px,3vw,42px) var(--gap);align-items:start}
+.rows{--h:clamp(180px,19vw,260px);display:flex;flex-wrap:wrap;gap:clamp(28px,3vw,42px) var(--gap);align-items:start}
+.shot{width:min-content}
 .shot small{display:block;margin-top:10px;font-size:13px}
 .note{max-width:560px;margin-bottom:40px;font-size:17px}
 .note p{margin:0 0 1em}
@@ -142,7 +146,10 @@ html:not(.js) .home .all{display:block}
   .back svg{width:24px;height:14px;fill:none;stroke:#999}
   .rule{border:0}
 
-  .tiles{grid-template-columns:minmax(0,1fr);gap:32px}
+  .tiles{display:grid;grid-template-columns:minmax(0,1fr);gap:32px}
+  .cover{width:100%;height:auto}
+  .cover img{height:auto}
+  .covers .tile,.shot{width:auto}
   .archive .tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px var(--gap)}
   .tile strong{margin-top:12px}
 
@@ -152,7 +159,7 @@ html:not(.js) .home .all{display:block}
   .series:not(.grid):not(.home) .all{display:block}
   .bar{position:static;scroll-margin-top:var(--head)}
   .home .bar{border:0}
-  .rows{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px var(--gap)}
+  .rows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px var(--gap)}
   .month{margin-bottom:36px}
 
   .poem{flex-direction:column;padding-top:18px}
